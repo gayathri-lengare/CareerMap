@@ -1,4 +1,4 @@
-# CareerMap – College Recommendation & Automated QA Suite
+# CareerMap – College Recommendation System
 
 A full-stack engineering college recommendation web application built with **Python (Flask)**, **SQLite**, and **Bootstrap 5**, paired with an automated **REST API and UI testing suite** using **Pytest**, **Requests**, and **Selenium WebDriver**.
 
