@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerMap - College Recommendation</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">CareerMap Portal</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h4 class="mb-3">Find Recommended Colleges</h4>
+
+                <form id="recommendForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Student Email</label>
+                        <input type="email" class="form-control" id="email" placeholder="student@example.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="marks" class="form-label">Percentile / Marks (%)</label>
+                        <input type="number" step="0.01" class="form-control" id="marks" placeholder="e.g. 88.5" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="branch" class="form-label">Preferred Branch</label>
+                        <select class="form-select" id="branch" required>
+                            <option value="CSE">Computer Science (CSE)</option>
+                            <option value="ENTC">Electronics & Telecom (ENTC)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary w-100">Get Recommendations</button>
+                </form>
+
+                <!-- Error / Result Section -->
+                <div id="alertBox" class="alert alert-danger mt-3 d-none"></div>
+
+                <div id="resultSection" class="mt-4 d-none">
+                    <h5>Recommended Colleges:</h5>
+                    <ul id="collegeList" class="list-group"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById("recommendForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const marks = document.getElementById("marks").value;
+    const branch = document.getElementById("branch").value;
+
+    const alertBox = document.getElementById("alertBox");
+    const resultSection = document.getElementById("resultSection");
+    const collegeList = document.getElementById("collegeList");
+
+    alertBox.classList.add("d-none");
+    resultSection.classList.add("d-none");
+    collegeList.innerHTML = "";
+
+    const response = await fetch("/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, marks: marks, branch: branch })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        alertBox.textContent = data.error || "Something went wrong";
+        alertBox.classList.remove("d-none");
+        return;
+    }
+
+    resultSection.classList.remove("d-none");
+    if (data.recommended_colleges.length === 0) {
+        collegeList.innerHTML = '<li class="list-group-item text-muted">No matching colleges found for these marks.</li>';
+    } else {
+        data.recommended_colleges.forEach(college => {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = college;
+            collegeList.appendChild(li);
+        });
+    }
+});
+</script>
+
+</body>
+</html>

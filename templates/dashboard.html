@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerMap - Smart College Recommendation Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <style>
+        body {
+            background-color: #f4f7fb;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        .hero-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: -2rem;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        }
+
+        .college-badge {
+            background-color: #e0e7ff;
+            color: #1e40af;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #172554;">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-compass-fill me-2 text-info"></i>CareerMap
+            </a>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#authModal">
+                    <i class="bi bi-person-circle me-1"></i>Student Login / Register
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <div class="hero-header">
+        <div class="container">
+            <h2 class="fw-bold mb-1">Engineering College Recommendation Engine</h2>
+            <p class="text-white-50 mb-3">Enter your entrance percentile and preferred branch to find eligible
+                institutes instantly.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container pb-5">
+        <div class="row g-4">
+            <!-- Left Column: Input Form -->
+            <div class="col-lg-5">
+                <div class="card main-card p-4">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <i class="bi bi-sliders me-2 text-primary"></i>Student Preferences
+                    </h5>
+
+                    <form id="recommendForm">
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">Student Email</label>
+                            <input type="email" class="form-control" id="email" placeholder="student@example.com"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="marks" class="form-label fw-semibold">Percentile / Marks (%)</label>
+                            <input type="number" step="0.01" class="form-control" id="marks" placeholder="e.g. 88.5"
+                                required>
+                        </div>
+
+                        <!-- <div class="mb-4">
+                            <label for="branch" class="form-label fw-semibold">Preferred Branch</label>
+                            <select class="form-select" id="branch" required>
+                                <option value="CSE">Computer Science & Engineering (CSE)</option>
+                                <option value="ENTC">Electronics & Telecommunication (ENTC)</option>
+                            </select>
+                        </div> -->
+                        <select class="form-select" id="branch" required>
+    <option value="CSE">Computer Science & Engineering (CSE)</option>
+    <option value="IT">Information Technology (IT)</option>
+    <option value="ENTC">Electronics & Telecommunication (ENTC)</option>
+    <option value="MECH">Mechanical Engineering (MECH)</option>
+    <option value="CIVIL">Civil Engineering (CIVIL)</option>
+</select>
+
+
+                        <button type="submit" id="submitBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+                            <i class="bi bi-search me-1"></i>Get Recommendations
+                        </button>
+                    </form>
+
+                    <div id="alertBox" class="alert alert-danger mt-3 d-none"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & Recent History -->
+            <div class="col-lg-7">
+                <!-- Results Card -->
+                <div class="card main-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">
+                            <i class="bi bi-building-check me-2 text-success"></i>Matched Colleges
+                        </h5>
+                        <span id="matchCount" class="badge college-badge px-3 py-2">Ready</span>
+                    </div>
+
+                    <div id="placeholderText" class="text-muted py-4 text-center border rounded bg-light">
+                        Fill out your marks and branch on the left to view eligible colleges.
+                    </div>
+
+                    <div id="resultSection" class="d-none">
+                        <ul id="collegeList" class="list-group list-group-flush"></ul>
+                    </div>
+                </div>
+
+                <!-- Recent Searches Card (Database Verification) -->
+                <div class="card main-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-secondary">
+                            <i class="bi bi-clock-history me-2"></i>Recent Database Entries
+                        </h6>
+                        <button class="btn btn-sm btn-light border" onclick="loadHistory()">Refresh</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Branch</th>
+                                    <th>Marks</th>
+                                    <th>Matched</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-muted text-center">Loading history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Connects to /register and /login APIs) -->
+    <div class="modal fade" id="authModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Student Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="authMsg" class="alert d-none"></div>
+                    <div class="mb-2">
+                        <label class="form-label">Full Name (for Registration)</label>
+                        <input type="text" id="authName" class="form-control" placeholder="Student Name">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="authEmail" class="form-control" placeholder="student@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="authPassword" class="form-control" placeholder="••••••••">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-primary w-50" onclick="handleAuth('/login')">Login</button>
+                        <button type="button" class="btn btn-outline-primary w-50"
+                            onclick="handleAuth('/register')">Register</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script>
+        document.getElementById("recommendForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const marks = document.getElementById("marks").value;
+            const branch = document.getElementById("branch").value;
+
+            const alertBox = document.getElementById("alertBox");
+            const resultSection = document.getElementById("resultSection");
+            const placeholderText = document.getElementById("placeholderText");
+            const collegeList = document.getElementById("collegeList");
+            const matchCount = document.getElementById("matchCount");
+
+            alertBox.classList.add("d-none");
+            collegeList.innerHTML = "";
+
+            const response = await fetch("/recommend", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email, marks: marks, branch: branch })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alertBox.textContent = data.error || "Something went wrong";
+                alertBox.classList.remove("d-none");
+                return;
+            }
+
+            placeholderText.classList.add("d-none");
+            resultSection.classList.remove("d-none");
+            matchCount.textContent = data.count + " Found";
+
+            if (data.recommended_colleges.length === 0) {
+                const li = document.createElement("li");
+                li.className = "list-group-item text-muted";
+                li.textContent = "No matching colleges found for these marks.";
+                collegeList.appendChild(li);
+            } else {
+                data.recommended_colleges.forEach(college => {
+                    const li = document.createElement("li");
+                    li.className = "list-group-item d-flex justify-content-between align-items-center py-3";
+                    li.textContent = college;
+                    collegeList.appendChild(li);
+                });
+            }
+            loadHistory();
+        });
+
+        async function loadHistory() {
+            const tbody = document.getElementById("historyTableBody");
+            try {
+                const res = await fetch("/history");
+                const rows = await res.json();
+                tbody.innerHTML = "";
+
+                if (rows.length === 0) {
+                    const tr = tbody.insertRow();
+                    const td = tr.insertCell();
+                    td.colSpan = 4;
+                    td.className = "text-muted text-center";
+                    td.textContent = "No records yet.";
+                    return;
+                }
+
+                rows.forEach(r => {
+                    const tr = tbody.insertRow();
+                    tr.insertCell().textContent = r.user_email;
+                    tr.insertCell().textContent = r.branch;
+                    tr.insertCell().textContent = r.marks + "%";
+                    tr.insertCell().textContent = r.recommended_colleges;
+                });
+            } catch (err) {
+                tbody.innerHTML = "";
+                const tr = tbody.insertRow();
+                const td = tr.insertCell();
+                td.colSpan = 4;
+                td.className = "text-danger text-center";
+                td.textContent = "Failed to load history.";
+            }
+        }
+
+        async function handleAuth(endpoint) {
+            const name = document.getElementById("authName").value;
+            const email = document.getElementById("authEmail").value;
+            const password = document.getElementById("authPassword").value;
+            const authMsg = document.getElementById("authMsg");
+
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: name, email: email, password: password })
+            });
+            const data = await res.json();
+
+            authMsg.className = res.ok ? "alert alert-success" : "alert alert-danger";
+            authMsg.textContent = data.message || data.error;
+            authMsg.classList.remove("d-none");
+
+            if (res.ok && endpoint === "/login") {
+                document.getElementById("email").value = email;
+            }
+        }
+
+        loadHistory();
+    </script>
+</body>
+
+</html>
